@@ -23,7 +23,7 @@ function ProfilePanel() {
         <img className="profile-picture" src="/profile.webp" alt="Mirembe Peace Mercy, smiling" width="148" height="148" />
         <div>
           <p className="my-name">Mirembe Peace Mercy</p>
-          <p className="hook">Software Developer | Embedded Systems Engineering</p>
+          <p className="hook">Software Developer | Embedded Systems Engineer</p>
         </div>
       </div>
       <div className="profile-links">
