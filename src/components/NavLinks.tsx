@@ -1,56 +1,82 @@
-//import { MouseEvent } from "react";
-// this is used to tell typescript what kind of variable the "event" is
-// useState tells react that this component will cchange over time
+import { useEffect, useRef, useState } from 'react';
 
-//import { useState } from "react";
-//how to make the component reusable , we use properties(props) these are inputs to our component,
-//just like calling a function and putting argument
-
-//using the typescript built in feature called interface
-// interface NavLinksProps {
-//   items: string[];
-//   onSelectItem: (item: string) => void;
-// }
+const links = [
+  { label: 'Home', href: '#home' },
+  { label: 'About', href: '#about' },
+  { label: 'Projects', href: '#projects-panel' },
+  { label: 'Blogs', href: '#blogs' },
+  { label: 'Notes', href: 'https://github.com/Mirembe-Peace/NOTES' },
+];
 
 function NavLinks() {
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
 
-  //event handler
-  //const handleClick = (event: React.MouseEvent<HTMLLIElement>) => console.log(event); 
+  // While the mobile menu is open, Escape, a tap outside it, tabbing out of it
+  // or growing to the desktop layout all close it.
+  useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    const onOutside = (event: Event) => {
+      if (!header.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const onDesktop = () => setOpen(false);
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('pointerdown', onOutside);
+    document.addEventListener('focusin', onOutside);
+    desktop.addEventListener('change', onDesktop);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('pointerdown', onOutside);
+      document.removeEventListener('focusin', onOutside);
+      desktop.removeEventListener('change', onDesktop);
+    };
+  }, [open]);
 
   return (
-    <nav className="p-3 navbar mb-2 bg-primary-subtle text-primary-emphasis navbar-expand-lg ">
-      <div className="container-fluid">
-      <a className="navbar-brand" href="#">
-        <img src="/logo.webp" alt="Logo" width="35" height="35" className="logo bg-white d-inline-block align-text-bottom"></img>
-        <span className="brand-text">Apiarie</span> 
-      </a>
-      </div>
-        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-          <span className="navbar-toggler-icon"></span>
+    <header className="site-header" ref={header}>
+      <div className="site-header-inner">
+        <a className="brand" href="#home" onClick={() => setOpen(false)}>
+          <img src="/logo-96.webp" alt="" width="36" height="36" className="brand-logo" />
+          Apiarie
+        </a>
+        <button
+          ref={toggle}
+          className="menu-toggle"
+          type="button"
+          aria-controls="site-menu"
+          aria-expanded={open}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+          onClick={() => setOpen(!open)}
+        >
+          <span className="menu-bars" aria-hidden="true"></span>
         </button>
-        <div className="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-            <li className="nav-item">
-              <a className="nav-link fw-medium text-white" aria-current="page" href="#home">Home</a>
-            </li>
-            <li className="nav-item">
-              <a className="nav-link fw-medium text-white" href="projects-panel">Projects</a>
-            </li>
-            <li className="nav-item">
-              <a className="nav-link fw-medium text-white" href="#blogs">Blogs</a>
-            </li>
-            <li className="nav-item">
-              <a className="nav-link fw-medium text-white" href="https://github.com/Mirembe-Peace/NOTES">Notes</a>
-            </li>
+        <nav id="site-menu" className={open ? 'site-menu is-open' : 'site-menu'} aria-label="Main">
+          <ul>
+            {links.map(({ label, href }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  {...(href.startsWith('#') ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
           </ul>
-        </div>
-      </nav>
+        </nav>
+      </div>
+    </header>
   );
 }
 
 export default NavLinks;
-
-//a component in react cannot return more than one element
-//the loop to dynamically add something to the list without having to write more code for it again 
-//items.map(item)
-//each element in the thelist needs a key property (<li key = {list}></li>) so that react can keep track of which element in the list to change
