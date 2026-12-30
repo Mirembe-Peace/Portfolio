@@ -46,7 +46,7 @@ function NavLinks() {
       <div className="site-header-inner">
         <a className="brand" href="#home" onClick={() => setOpen(false)}>
           <img src="/logo-96.webp" alt="" width="36" height="36" className="brand-logo" />
-          Apiarie
+          Mirembe Peace Mercy
         </a>
         <button
           ref={toggle}
